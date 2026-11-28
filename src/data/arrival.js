@@ -38,9 +38,9 @@ export const GUIDES = {
   },
   "SNOELL Check-In": {
     "duration": "5 min",
-    "description": "A quick somatic inventory from Nkem Ndefo's Resilience Toolkit. SNOELL: Sensation, Nervous system, Orientation, Emotion, Language, Landscape.",
-    "instructions": "Pause and check in with each layer: SENSATION — what physical sensations are present right now? NERVOUS SYSTEM — am I mobilised (fight/flight), immobilised (freeze), or in a regulated window? ORIENTATION — where am I in space? Look around slowly. EMOTION — what feeling is here, even faintly? LANGUAGE — what words or phrases is my inner voice repeating? LANDSCAPE — what is the quality of my inner terrain right now?",
-    "whenToUse": "Start of practice, during moments of overwhelm, as a daily check-in."
+    "description": "Lama Rod Owens' method for holding whatever is in the mind, from The New Saints: See it, Name it, Own it, Experience it, Let it go, Let it float.",
+    "instructions": "SEE IT — notice thoughts, feelings and sensations rising and falling. NAME IT — pick one feeling and name it: \"This is ___.\" Lama Rod starts with a pleasant one, such as gratitude, and moves to harder material once that is easy. OWN IT — \"This is happening in my experience. It is mine.\" EXPERIENCE IT — get curious about how it feels in the body and mind. LET IT GO — watch it like a cloud you can see but can't touch. LET IT FLOAT — let it pass on its own, and each time you grab at it, go back to watching.",
+    "whenToUse": "Start of practice, when a feeling has hold of you, or as a short daily check-in."
   },
   "Shaking Practice": {
     "duration": "3–7 min",
@@ -68,8 +68,8 @@ export const GUIDES = {
   },
   "Seven Homecomings": {
     "duration": "20–30 min",
-    "description": "A Lama Rod Owens practice of returning — seven layers of coming home to yourself, moving from the outer world to the innermost refuge.",
-    "instructions": "Sit comfortably. Move through seven thresholds of homecoming, spending 2–3 minutes at each: 1) Coming home to the BODY — feel it, all of it. 2) Coming home to the BREATH — let it be natural. 3) Coming home to the HEART — notice what emotion lives here. 4) Coming home to AWARENESS — the open space that holds everything. 5) Coming home to ANCESTORS — feel who stands behind you. 6) Coming home to COMMUNITY — feel who stands beside you. 7) Coming home to the EARTH — feel what holds you from below. Rest in the fullness of all seven.",
+    "description": "Lama Rod Owens' practice from Love and Rage: coming home, one after another, to the seven places that hold you.",
+    "instructions": "Sit comfortably and spend 2–3 minutes with each homecoming. 1) Your GUIDES — feel yourself held by the teachers and guides, seen or unseen, who care for you. 2) Your WISDOM TEXTS — recall the teachings and words you return to. 3) COMMUNITY — feel the people who practise and struggle alongside you. 4) Your ANCESTORS — feel the lineages, of blood and of spirit, standing behind you. 5) The EARTH — feel what holds you from below. 6) SILENCE — rest in the quiet underneath everything. 7) YOURSELF — come home to your own body, heart and awareness. Rest there.",
     "whenToUse": "When feeling fragmented, exiled from self, after difficult experiences."
   },
   "Lineage Altar": {
@@ -289,7 +289,7 @@ export const BOOKS = [
     "author": "Lama Rod Owens",
     "root": "ancestors",
     "seed": "A New Saint is an ordinary person who takes the suffering of all beings personally — and returns to the work again and again, resourced by ancestors, unseen allies, and fierce love.",
-    "practice": "Do the SNOELL check-in once today: Sensation, Narrative, Openness, Emotion, Landscape, Lineage."
+    "practice": "Try SNOELL once today: See it, Name it, Own it, Experience it, Let it go, Let it float. Start with a pleasant feeling, such as gratitude."
   },
   {
     "id": "belonging",
