@@ -4,6 +4,8 @@
 // reports every problem with the lesson and item it is in. Exit code 1 if any error.
 import { readFile } from 'node:fs/promises';
 
+// Colours a pack's square Toolkit card can take (the same as the built-in tiles).
+export const CARD_TILES = ['plain', 'lime', 'lavender', 'ink'];
 const KEYLESS = new Set(['note', 'head', 'prefix', 'show']);
 const arr = Array.isArray;
 const str = (x) => typeof x === 'string' && x.trim().length > 0;
@@ -50,6 +52,11 @@ export function checkPack(raw, bytes = 0) {
   if (!str(raw?.title)) err('pack', 'needs a "title"');
   if (!str(raw?.blurb)) warn('pack', 'no "blurb" (the one or two sentences under the title)');
   if (!raw?.source?.title) warn('pack', 'no "source.title" (what this was made from)');
+  if (raw?.card !== undefined) {
+    const c = raw.card;
+    if (!c || typeof c !== 'object' || arr(c)) err('pack', '"card" must be an object, such as { "tile": "lavender", "tag": "", "hint": "" }');
+    else if (c.tile !== undefined && !CARD_TILES.includes(c.tile)) err('pack', `"card.tile" must be one of ${CARD_TILES.join(', ')}`);
+  }
   if (bytes > 40 * 1024 * 1024) err('pack', 'is over 40 MB, the most a phone will import');
   if (!arr(raw?.modules) || !raw.modules.length) { err('pack', 'needs at least one module'); return { errors, warnings, lessons: 0, modules: 0 }; }
   const needIds = new Set((raw.needs || []).map((n) => n[0]));

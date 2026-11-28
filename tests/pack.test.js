@@ -55,4 +55,13 @@ describe('pack checker', () => {
     expect(checkPack({}).errors.length).toBeGreaterThan(2);
     expect(checkPack({ format: 'integrate-pack', id: 'ok', title: 'T', modules: [] }).errors.join()).toMatch(/at least one module/);
   });
+  it('accepts a square card and rejects an unknown colour', () => {
+    const p = clone(SAMPLE);
+    p.card = { tile: 'lavender', tag: 'Mine', hint: 'a few practices' };
+    expect(checkPack(p).errors).toEqual([]);
+    p.card.tile = 'orange';
+    expect(checkPack(p).errors.join()).toMatch(/card\.tile/);
+    p.card = 'big';
+    expect(checkPack(p).errors.join()).toMatch(/"card" must be an object/);
+  });
 });
