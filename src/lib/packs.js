@@ -69,6 +69,13 @@ export async function removePack(id) {
 }
 
 // ---------- shape a raw pack like the built-in workbook ----------
+// A pack with "card" shows as a square tile beside the Toolkit's categories, instead of a wide row.
+const TILES = ['plain', 'lime', 'lavender', 'ink'];
+function cardOf(raw) {
+  const c = raw.card;
+  if (!c || typeof c !== 'object') return null;
+  return { tile: TILES.includes(c.tile) ? c.tile : 'plain', tag: typeof c.tag === 'string' ? c.tag : '', hint: typeof c.hint === 'string' ? c.hint : (raw.sub || '') };
+}
 const kindOf = (l) => l.kind || (l.steps ? 'practice' : l.items?.length ? 'exercise' : 'learn');
 function normalise(raw) {
   try {
@@ -105,6 +112,7 @@ function normalise(raw) {
       id: raw.id, private: true, view: packView(raw.id), title: raw.title,
       eyebrow: raw.eyebrow || 'private pack', big: raw.big || raw.title.split(/\s+/)[0].toLowerCase(), sub: raw.sub || raw.tagline || '',
       blurb: raw.blurb || '', modules, lessons, needs: raw.needs || [], help: raw.help || null,
+      card: cardOf(raw),
       source: raw.source || null, pageLabel: raw.pageLabel ?? 'p.', backLabel: raw.backLabel || raw.title,
       importedAt: raw.importedAt, updatedAt: raw.updatedAt,
     };

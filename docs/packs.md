@@ -18,6 +18,9 @@ Packs are for material the owner has bought or been given. Don't commit pack fil
   "sub": "smaller line",    // optional
   "eyebrow": "private pack",// optional
   "blurb": "One or two sentences.",
+  "card": { "tile": "lavender", "tag": "Short tag", "hint": "line under the name" },
+                            // optional: show as a square tile beside the Toolkit's categories
+                            // (tile is plain, lime, lavender or ink); without it, a wide row
   "pageLabel": "p.",        // optional; "" hides page numbers
   "source": { "title": "", "authors": "", "publisher": "", "note": "" },
   "needs": [["id", "Chip label"]],          // optional "What do I need right now?" chips

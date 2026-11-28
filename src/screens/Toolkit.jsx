@@ -82,9 +82,27 @@ function Grid({ onView, onBegin }) {
   const wbDone = useStore((s) => s.wb?.done) || {};
   const wbCount = WORKBOOK.lessons.filter((l) => wbDone[l.id]).length;
   useEffect(() => { const load = () => listBooks().then(setBooks).catch(() => {}); load(); return onLibraryChange(load); }, []);
-  const left = [CATEGORIES[0], CATEGORIES[2], CATEGORIES[4], CATEGORIES[6]];
-  const right = [CATEGORIES[1], CATEGORIES[3], CATEGORIES[5], CATEGORIES[7]];
+  // Packs with a "card" join the square tiles after the eight categories, and are numbered
+  // straight after them; the wide rows (course, workbook, other packs) follow on.
+  const cardPacks = packs.filter((b) => b.card);
+  const rowPacks = packs.filter((b) => !b.card);
+  const squares = [...CATEGORIES.slice(0, 8), ...cardPacks.map((b, i) => ({
+    id: b.view, pack: b, no: String(9 + i).padStart(2, '0'), tag: b.card.tag, tile: b.card.tile, name: b.title, hint: b.card.hint,
+  }))];
+  const left = squares.filter((_, i) => i % 2 === 0);
+  const right = squares.filter((_, i) => i % 2 === 1);
+  const after = 9 + cardPacks.length; // number of the course row
+  const num = (n) => String(n).padStart(2, '0');
   const tile = (c, i, col) => {
+    if (c.pack) {
+      const tall = (col === 0 ? i % 2 === 0 : i % 2 === 1);
+      return (
+        <button key={c.id} type="button" className={`tile ${c.tile}${tall ? ' tall' : ''}`} onClick={() => onView(c.id)}>
+          <span className="mono-s caps">{c.no}{c.tag ? ' — ' + c.tag : ''}</span>
+          <span><b>{c.name}</b>{c.hint && <span className="h mono-s">{c.hint}</span>}</span>
+        </button>
+      );
+    }
     const tall = (col === 0 ? i % 2 === 0 : i % 2 === 1);
     return (
       <button key={c.id} type="button" className={`tile ${c.tile}${tall ? ' tall' : ''}`}
@@ -134,7 +152,7 @@ function Grid({ onView, onBegin }) {
       </nav>
       <button type="button" className="tile lime" style={{ minHeight: 0, flexDirection: 'row', alignItems: 'center' }} onClick={() => onView(COURSE.id)}>
         <span style={{ flex: 1, minWidth: 0 }}>
-          <span className="mono-s caps">09 — course · {doneCount ? `${doneCount} of ${COURSE.lessons.length} done` : `7 modules · ${COURSE.lessons.length} short lessons`}</span>
+          <span className="mono-s caps">{num(after)} — course · {doneCount ? `${doneCount} of ${COURSE.lessons.length} done` : `7 modules · ${COURSE.lessons.length} short lessons`}</span>
           <b style={{ marginTop: 4 }}>ACT for ADHD</b>
           <span className="h mono-s">guided exercises, metaphors, worksheets and tools for the six ACT skills</span>
         </span>
@@ -142,18 +160,18 @@ function Grid({ onView, onBegin }) {
       </button>
       <button type="button" className="tile lavender" style={{ minHeight: 0, flexDirection: 'row', alignItems: 'center' }} onClick={() => onView(WORKBOOK.id)}>
         <span style={{ flex: 1, minWidth: 0 }}>
-          <span className="mono-s caps">10 — workbook · {wbCount ? `${wbCount} of ${WORKBOOK.lessons.length} done` : `10 modules · ${WORKBOOK.lessons.length} lessons`}</span>
+          <span className="mono-s caps">{num(after + 1)} — workbook · {wbCount ? `${wbCount} of ${WORKBOOK.lessons.length} done` : `10 modules · ${WORKBOOK.lessons.length} lessons`}</span>
           <b style={{ marginTop: 4 }}>Neurodivergence skills</b>
           <span className="h mono-s">kemp and mitchelson's workbook for autism and adhd, every exercise interactive</span>
         </span>
         <Icon.arrow />
       </button>
-      {packs.map((b, i) => {
+      {rowPacks.map((b, i) => {
         const n = b.lessons.filter((l) => wbAll[l.id]).length;
         return (
           <button key={b.id} type="button" className="tile lime" style={{ minHeight: 0, flexDirection: 'row', alignItems: 'center' }} onClick={() => onView(b.view)}>
             <span style={{ flex: 1, minWidth: 0 }}>
-              <span className="mono-s caps">{11 + i} — private · {n ? `${n} of ${b.lessons.length} done` : `${b.modules.length} module${b.modules.length > 1 ? 's' : ''} · ${b.lessons.length} lessons`}</span>
+              <span className="mono-s caps">{num(after + 2 + i)} — private · {n ? `${n} of ${b.lessons.length} done` : `${b.modules.length} module${b.modules.length > 1 ? 's' : ''} · ${b.lessons.length} lessons`}</span>
               <b style={{ marginTop: 4, overflowWrap: 'anywhere' }}>{b.title}</b>
               {(b.sub || b.source?.title) && <span className="h mono-s">{(b.sub || b.source.title).toLowerCase()}</span>}
             </span>
@@ -163,7 +181,7 @@ function Grid({ onView, onBegin }) {
       })}
       <button type="button" className="tile lib" onClick={() => onView('library')}>
         <span style={{ flex: 1, minWidth: 0 }}>
-          <span className="mono-s caps">{11 + packs.length} — ask your books</span>
+          <span className="mono-s caps">{num(after + 2 + rowPacks.length)} — ask your books</span>
           <b style={{ marginTop: 4 }}>Your library</b>
           <span className="h mono-s">{books.length ? `${books.length} book${books.length > 1 ? 's' : ''} on this phone` : 'add PDFs or EPUBs you own, then ask them questions'}</span>
         </span>
