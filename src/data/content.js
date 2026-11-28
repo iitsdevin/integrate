@@ -50,7 +50,7 @@ export const CATEGORIES = [
           p({ name: 'RAIN', who: 'Tara Brach, as Jacqui teaches it', summary: 'Recognise, Allow, Investigate, Nurture.', steps: ["Recognise: name each sensation or feeling out loud, and after each one remind yourself that you're still here and still okay.", 'Allow: stop fighting it. Jacqui pictures a smooth river stone resting on the bottom while the storm passes overhead.', 'Investigate: look gently at what fed it, such as sleep, caffeine, dehydration or overwork.', 'Nurture: offer yourself some care, and put one support in place.'] }),
           p({ name: 'H.A.L.T.', who: 'Jacqui', summary: 'Hungry, angry, lonely or tired?', intro: 'Am I Hungry, Angry, Lonely or Tired? If any answer is yes, pause, hold off on decisions, and deal with that first.' }),
           p({ name: 'Five Senses', who: 'Jacqui', summary: 'A quick way back to the present that works anywhere.', intro: "Check in with what you can see, hear, smell, taste and touch. It's a quick way back to the present, and it works anywhere." }),
-          g('SNOELL Check-In', { who: 'Nkem Ndefo' }),
+          g('SNOELL Check-In', { who: 'Lama Rod Owens' }),
           g('EFT Tapping'),
           p({ name: 'One step on the path', who: 'Jenna Free', summary: 'When the day looks like a brick wall.', intro: 'If the day looks like a full Tetris board or a brick wall, picture a dotted line or a path instead. Breathe, then take one step.' }),
         ],
