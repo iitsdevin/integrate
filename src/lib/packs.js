@@ -3,6 +3,7 @@
 // Your answers to them are saved with the rest of your workbook answers, so they are backed up.
 // Format: see docs/packs.md.
 import { useSyncExternalStore } from 'react';
+import { normaliseProgram } from './program.js';
 
 const DB = 'integrate-packs', STORE = 'packs';
 let dbp = null;
@@ -101,6 +102,7 @@ function normalise(raw) {
         id: m.id || `m${mi + 1}`, no, name: m.name || `Part ${mi + 1}`, skill: m.skill || '', pages: m.pages || '', intro: m.intro || '',
         lessons: (m.lessons || []).map((l, li) => ({
           mins: 4, ...l, id: ns + (l.id || `${mi}-${li}`), kind: kindOf(l),
+          audio: l.audio ? { slot: l.id || `${mi}-${li}`, label: typeof l.audio === 'string' ? l.audio : 'Session audio' } : null,
           body: l.body || null, items: l.items?.length ? l.items.map(item) : null, steps: l.steps?.length ? l.steps : null,
           images: (l.images || []).filter((im) => typeof im?.src === 'string' && im.src.startsWith('data:image/')),
           moduleId: m.id || `m${mi + 1}`, moduleName: m.name || `Part ${mi + 1}`, moduleNo: no,
@@ -113,6 +115,7 @@ function normalise(raw) {
       eyebrow: raw.eyebrow || 'private pack', big: raw.big || raw.title.split(/\s+/)[0].toLowerCase(), sub: raw.sub || raw.tagline || '',
       blurb: raw.blurb || '', modules, lessons, needs: raw.needs || [], help: raw.help || null,
       card: cardOf(raw),
+      program: normaliseProgram(raw.program, (x) => (x && ids.has(x) ? ns + x : null)),
       source: raw.source || null, pageLabel: raw.pageLabel ?? 'p.', backLabel: raw.backLabel || raw.title,
       importedAt: raw.importedAt, updatedAt: raw.updatedAt,
     };

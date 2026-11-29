@@ -81,6 +81,37 @@ Every item has `t` and (except `note`, `head`, `prefix`, `show`) a `k` key that 
 | `spoonday` | `label` |
 | `pins` | `label`, `image` (`"body"` or a `data:image/...` URL), `h` (viewBox height, width is 300), `tags`, `hint`, `cap` |
 
+## Programs and session audio
+
+A pack can also be a day-by-day program, like a 6-week course of daily sessions.
+
+```json
+"program": {
+  "title": "Six weeks",
+  "intro": "One or two sentences shown before you start.",
+  "weeks": [{ "name": "Settling", "note": "" }],          // optional, one per week
+  "ground": {                                              // optional: exercises you choose to open each day with
+    "label": "Ground", "hint": "", "max": 3,
+    "lessons": ["feet", "breath", "senses"],               // lesson ids (lessons with "steps" can be played)
+    "defaults": ["feet"]
+  },
+  "days": [
+    { "title": "Arriving", "note": "", "lessons": ["intro", "s01"] },
+    { "title": "Rest", "rest": true, "ground": false }
+  ]
+}
+```
+
+- The Program tab shows today's day: the chosen ground exercises (played one after another as one guided
+  practice), then the day's lessons, then *Mark day done*. Day 1 is the start date the owner picks. A day
+  not marked done waits for them instead of being skipped. Weeks are 7 days unless a day sets `"week"`.
+- Which ground exercises the owner picked, the start date and the days done are saved in `state.wb.prog`,
+  so they are backed up.
+- A lesson with `"audio": true` (or a label such as `"Session audio"`) gets an audio slot. The owner adds
+  a file from their phone; it is kept in IndexedDB (`integrate-pack-audio`) under the pack id and lesson id,
+  never in the pack file, and never in backups. Playing it to the end marks the lesson done. Only add audio
+  the owner made or is licensed to keep.
+
 ## Making one
 
 The `build-pack` skill (`.claude/skills/build-pack/SKILL.md`) is the recipe: give Claude Code a book or document

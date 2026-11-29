@@ -65,3 +65,26 @@ describe('pack checker', () => {
     expect(checkPack(p).errors.join()).toMatch(/"card" must be an object/);
   });
 });
+
+describe('pack programs', () => {
+  const withProgram = () => {
+    const p = clone(SAMPLE);
+    p.modules[0].lessons.push({ id: 's1', title: 'Session one', short: 'Listen.', audio: 'Session audio', mins: 15 });
+    p.program = {
+      title: 'Two days', ground: { label: 'Ground', lessons: ['sit'], defaults: ['sit'] },
+      days: [{ title: 'Begin', lessons: ['idea', 's1'] }, { title: 'Rest', rest: true, ground: false }],
+    };
+    return p;
+  };
+  it('accepts a program and an audio-only lesson', () => {
+    expect(checkPack(withProgram()).errors).toEqual([]);
+  });
+  it('flags days and ground exercises that point at missing lessons', () => {
+    const p = withProgram();
+    p.program.days[0].lessons.push('nope');
+    p.program.ground.defaults = ['idea'];
+    const e = checkPack(p).errors.join('\n');
+    expect(e).toMatch(/day 1 "Begin": lesson "nope" does not exist/);
+    expect(e).toMatch(/default "idea" is not one of its "lessons"/);
+  });
+});
