@@ -71,7 +71,8 @@ export function checkPack(raw, bytes = 0) {
       if (!str(l.id)) err(lw, 'needs an "id"'); else if (lessonIds.has(l.id)) err(lw, `id "${l.id}" is used by another lesson`); else lessonIds.add(l.id);
       if (!str(l.title)) err(lw, 'needs a "title"');
       if (!str(l.short)) warn(lw, 'no "short" (the line shown in lists and searched by the Toolkit)');
-      if (!l.body?.length && !l.items?.length && !l.steps?.length) err(lw, 'is empty: give it "body", "items" or "steps"');
+      if (!l.body?.length && !l.items?.length && !l.steps?.length && !l.audio) err(lw, 'is empty: give it "body", "items", "steps" or "audio"');
+      if (l.audio !== undefined && l.audio !== true && !str(l.audio)) err(lw, '"audio" must be true or a short label, such as "Session audio"');
       (l.needs || []).forEach((n) => { if (!needIds.has(n)) err(lw, `needs "${n}" is not in the pack's "needs" list`); });
       (l.body || []).forEach((b, bi) => {
         if (typeof b === 'string') { if (b.length > 1200) warn(lw, `body paragraph ${bi + 1} is very long (${b.length} characters); split it`); return; }
@@ -103,7 +104,34 @@ export function checkPack(raw, bytes = 0) {
     if (b?.t === 'show' && str(b.from) && !lessonIds.has(b.from)) err(lw, `a show item points at lesson "${b.from}", which does not exist`);
     if (b?.suggest?.lesson && !lessonIds.has(b.suggest.lesson)) err(lw, `a blanks item suggests from lesson "${b.suggest.lesson}", which does not exist`);
   }
+  if (raw.program !== undefined) checkProgram(raw.program, lessonIds, Object.fromEntries(all.map(([, l]) => [l.id, l])), err, warn);
   return { errors, warnings, lessons: all.length, modules: raw.modules.length };
+}
+
+// "program": a day-by-day timeline of the pack's lessons, with ground exercises to choose from.
+function checkProgram(p, lessonIds, byId, err, warn) {
+  const w = 'program';
+  if (!p || typeof p !== 'object' || arr(p)) { err(w, 'must be an object with "days"'); return; }
+  if (!arr(p.days) || !p.days.length) { err(w, 'needs a "days" list'); return; }
+  if (p.days.length > 366) err(w, 'has more than 366 days');
+  const ref = (where, id) => { if (!lessonIds.has(id)) err(where, `lesson "${id}" does not exist`); };
+  if (p.ground !== undefined) {
+    const g = p.ground;
+    if (!g || typeof g !== 'object' || !arr(g.lessons) || !g.lessons.length) err(`${w} › ground`, 'needs "lessons": the ids of the exercises to choose from');
+    else {
+      g.lessons.forEach((id) => { ref(`${w} › ground`, id); if (byId[id] && !byId[id].steps?.length) warn(`${w} › ground`, `"${id}" has no "steps", so it can only be read, not played`); });
+      (g.defaults || []).forEach((id) => { if (!g.lessons.includes(id)) err(`${w} › ground`, `default "${id}" is not one of its "lessons"`); });
+    }
+  }
+  if (p.weeks !== undefined && !arr(p.weeks)) err(w, '"weeks" must be a list of { name, note }');
+  p.days.forEach((d, i) => {
+    const dw = `${w} › day ${i + 1}${d?.title ? ` "${d.title}"` : ''}`;
+    if (!d || typeof d !== 'object') { err(dw, 'must be an object'); return; }
+    if (!str(d.title)) warn(dw, 'no "title"');
+    if (d.lessons !== undefined && !arr(d.lessons)) err(dw, '"lessons" must be a list of lesson ids');
+    (d.lessons || []).forEach((id) => ref(dw, id));
+    if (!d.rest && !(d.lessons || []).length && d.ground === false) warn(dw, 'has nothing in it; mark it "rest": true if that is the point');
+  });
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {

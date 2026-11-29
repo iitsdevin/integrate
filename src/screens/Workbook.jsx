@@ -8,6 +8,8 @@ import { Player } from '../components/CourseTools.jsx';
 import { wbState, setWb, markDone, WorkbookItems, answersText, hasAnswers } from '../components/WorkbookTools.jsx';
 import { Progress } from './Course.jsx';
 import { Figure } from '../components/WorkbookFigures.jsx';
+import Program from '../components/Program.jsx';
+import { AudioSession } from '../components/PackAudio.jsx';
 
 const KIND = { learn: 'Read', practice: 'Guided', exercise: 'Exercise' };
 const TILE = ['plain', 'lavender', 'plain', 'lime', 'lavender', 'plain', 'ink', 'lavender', 'plain', 'lime'];
@@ -25,7 +27,7 @@ export default function Workbook({ onBack, book = BUILTIN }) {
   const wb = wbState(useStore((s) => s));
   const bell = useStore((s) => s.settings.bell);
   const [mod, setMod] = useState(null);
-  const [tab, setTab] = useState('modules');
+  const [tab, setTab] = useState(book.program ? 'program' : 'modules');
   const [need, setNeed] = useState(null);
   const [open, setOpen] = useState(null);
   const [playing, setPlaying] = useState(null);
@@ -45,6 +47,7 @@ export default function Workbook({ onBack, book = BUILTIN }) {
 
   const finish = (l) => {
     setPlaying(null);
+    if (l.id === 'ground') { toast('Grounded. On to the rest of today.'); return; }
     setWb((w) => ({ ...w, practiced: { ...w.practiced, [l.id]: [...(w.practiced[l.id] || []), new Date().toISOString()].slice(-50) }, done: { ...w.done, [l.id]: w.done[l.id] || new Date().toISOString() } }));
     toast('Practice done. Well looked after.');
     if (l.items?.length) setTimeout(() => setOpen(l.id), 60);
@@ -107,7 +110,7 @@ export default function Workbook({ onBack, book = BUILTIN }) {
       {book.private && <p className="mono-s mute">Private pack · stored only on this phone</p>}
 
       <Progress items={LESSONS} done={done} label={`${count} of ${LESSONS.length} lessons`} />
-      {next && (
+      {next && tab !== 'program' && (
         <button type="button" className="btn btn-ink btn-shadow btn-block begin" onClick={() => setOpen(next.id)}>
           <span style={{ textAlign: 'left', minWidth: 0 }}>{count ? 'Continue' : 'Start here'}<span className="mono" style={{ display: 'block', fontSize: '0.6875rem', opacity: 0.8, marginTop: 2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{next.moduleNo} · {next.title}</span></span>
           <Icon.arrow />
@@ -132,14 +135,19 @@ export default function Workbook({ onBack, book = BUILTIN }) {
         </section>
       )}
 
-      {practices.length > 0 && (
-        <div className="seg" role="tablist" onKeyDown={onTabKeys} aria-label={book.title}>
+      {(practices.length > 0 || book.program) && (
+        <div className="seg" role="tablist" onKeyDown={onTabKeys} aria-label={book.title} style={{ gridTemplateColumns: `repeat(${1 + !!book.program + (practices.length > 0)}, minmax(0, 1fr))` }}>
+          {book.program && <button type="button" role="tab" aria-selected={tab === 'program'} tabIndex={tab === 'program' ? 0 : -1} onClick={() => setTab('program')}>Program</button>}
           <button type="button" role="tab" aria-selected={tab === 'modules'} tabIndex={tab === 'modules' ? 0 : -1} onClick={() => setTab('modules')}>Modules · {MODS.length}</button>
-          <button type="button" role="tab" aria-selected={tab === 'practices'} tabIndex={tab === 'practices' ? 0 : -1} onClick={() => setTab('practices')}>Practices · {practices.length}</button>
+          {practices.length > 0 && <button type="button" role="tab" aria-selected={tab === 'practices'} tabIndex={tab === 'practices' ? 0 : -1} onClick={() => setTab('practices')}>Practices · {practices.length}</button>}
         </div>
       )}
 
-      {(tab === 'modules' || !practices.length) && (
+      {tab === 'program' && book.program && (
+        <div role="tabpanel"><Program book={book} wb={wb} onOpen={setOpen} onPlay={setPlaying} /></div>
+      )}
+
+      {(tab === 'modules' || (tab === 'practices' && !practices.length)) && (
         <div role="tabpanel" className="stack" style={{ gap: 10 }}>
           {MODS.map((m, k) => {
             const d = m.lessons.filter((l) => done[l.id]).length;
@@ -229,6 +237,10 @@ function Lesson({ lesson, wb, book, onPlay, onNext }) {
 
   return (
     <div className="stack" style={{ gap: 20 }} data-lesson={lesson.id}>
+      {lesson.audio && book.private && <AudioSession packId={book.id} packTitle={book.title} lesson={lesson} onEnded={() => {
+        setWb((w) => ({ ...w, practiced: { ...w.practiced, [lesson.id]: [...(w.practiced[lesson.id] || []), new Date().toISOString()].slice(-50) }, done: { ...w.done, [lesson.id]: w.done[lesson.id] || new Date().toISOString() } }));
+        toast('Session done. Well looked after.');
+      }} />}
       {lesson.body && <Body body={lesson.body} />}
       {lesson.images?.map((im, i) => (
         <figure key={i} className="fig">
